@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a problem in the examples, n8n workflows, or documentation.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste Apify tokens, Authorization headers, or other secrets.
+        Use placeholders such as `Bearer <YOUR_APIFY_TOKEN>`.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - curl / Python / Node examples
+        - n8n workflow
+        - MCP config
+        - Documentation
+        - Actor output (include Actor ID)
+    validations:
+      required: true
+  - type: input
+    id: actor
+    attributes:
+      label: Actor ID or slug
+      description: One of CFg1u9jUliSkZwbXa, q6ZsoaUPJkj6cl5uY, dWPFE3PFUjgYs5EV4, sqamrMQasgm2WmXwm, sfU3gQj3tctvtVeeq, or the matching slug.
+      placeholder: daftipul_studio/shopify-woocommerce-store-leads-live
+    validations:
+      required: false
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the target name (`stores`, `jobs`, and so on) and the input fields you sent. Redact tokens.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include HTTP status and a short error body if you have one. Do not include credentials.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: For example n8n 2.50.18, Python 3.12, Node.js 20, or curl version.
+    validations:
+      required: false

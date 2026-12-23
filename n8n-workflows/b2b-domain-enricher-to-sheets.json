@@ -1,0 +1,684 @@
+{
+  "name": "B2B domain enricher: score and route leads to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B domain list: enrich, score and route leads to Priority, Review and Digest tabs\n\n### How it works\nSends the list to the Apify Actor \"B2B Website Email Finder & Tech Stack Enricher\", keeps companies with a best email or MX record, and removes duplicate domains within and across runs. A Code node scores each company from 0 to 100 on its contact, mail and tech fields. A Switch routes priority leads and the rest to separate tabs; a digest counts each run.\n\n### Setup\n1. Create an n8n credential of type Header Auth: Name `Authorization`, Value `Bearer <YOUR_APIFY_TOKEN>`. Select it in \"Run B2B enricher Actor\". Never paste the token into a node field or the URL.\n2. In \"Company domains to enrich\", replace the sample domains.\n3. Connect Google Sheets, create three tabs, and select each tab in its Sheets node:\n- `Priority`: leads with a best email, an MX record and a score of 60 or more.\n- `Review`: every other company, with `reviewReason`.\n- `Digest`: one summary row per run.\nLead headers: domain, companyName, leadScore, leadTier, scoreReasons, bestEmail, bestEmailRole, emails, phones, linkedinUrl, hasMx, emailProvider, hasSpf, hasDmarc, dmarcPolicy, emailDeliverabilityScore, technologies, crmAndMarketing, atsPlatform, country, enrichedAt; Review adds reviewReason. Digest headers: runAt, companiesScored, priorityLeads, reviewQueue, withBestEmail, withAtsPlatform.\n4. Run manually once and check all three tabs.\n\n### Requirements and cost\nNeeds an Apify account and API token. Paid per enriched company ($0.004); dead or unreachable domains are not charged. `maxTotalChargeUsd=0.25` in the request URL caps each run at $0.25. Disclosure: daftipul_studio built this template and the Actor. Import-validated on n8n 2.50.18; end-to-end test pending.\n\n### Customization\nTo keep only companies with a public email, set `requireContact: true` in the request body. The \"saved in earlier runs\" history belongs to this workflow instance; duplicating or re-importing resets it.",
+        "width": 560,
+        "height": 1000,
+        "color": 1
+      },
+      "id": "41f19842-2a53-4607-840d-a5e290815962",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        -760
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Input domains\nStart manually or weekly, then replace the sample company domains with your own list.",
+        "width": 500,
+        "height": 300,
+        "color": 7
+      },
+      "id": "21c3b502-5b62-4035-9aa7-7442e0bf152d",
+      "name": "Section input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Enrich on Apify\nOne call to the Actor per run, capped at $0.25; a failed call goes to the error branch below.",
+        "width": 300,
+        "height": 300,
+        "color": 7
+      },
+      "id": "8acfe833-8fb2-4fec-8a71-ee65bbbcaa4d",
+      "name": "Section enrich",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Filter, dedupe, score\nKeeps companies with a best email or MX record, removes duplicates in this run and from earlier runs of this workflow, then scores each company from 0 to 100.",
+        "width": 1120,
+        "height": 300,
+        "color": 7
+      },
+      "id": "e69b6a4f-ac54-4503-841e-f7a826788b76",
+      "name": "Section clean",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Route to the Priority and Review tabs\nSends priority leads (best email, MX record and score of 60 or more) to the `Priority` tab and the rest to the `Review` tab with `reviewReason`.",
+        "width": 560,
+        "height": 460,
+        "color": 7
+      },
+      "id": "48fdbfd3-bb5f-4835-876f-9d3b3a1b0c32",
+      "name": "Section routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2ba78ac6-b903-49be-8ea5-60fb9572eb75",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "id": "338603a9-1e48-421b-a2d6-3e938dfde095",
+      "name": "Weekly schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -420,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b25483b4-92cb-4b74-a673-3eecf5cd576f",
+              "name": "domains",
+              "type": "array",
+              "value": [
+                "zapier.com",
+                "stripe.com",
+                "linear.app",
+                "posthog.com"
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7ddb23d4-5ae6-4860-b402-2d4e3acea9fc",
+      "name": "Company domains to enrich",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/daftipul_studio~b2b-website-contact-tech-enricher/run-sync-get-dataset-items?maxTotalChargeUsd=0.25&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  domains: $json.domains,\n  maxPagesPerDomain: 3,\n  includeDnsCheck: true,\n  includeTechStack: true,\n  requireContact: false\n}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "cf63d737-0d50-4805-b7cb-41c5b3b4b822",
+      "name": "Run B2B enricher Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        120,
+        240
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6f241fba-932c-4337-8556-a9d80960b14a",
+              "leftValue": "={{ $json.bestEmail }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "b16d7d71-0d7f-415d-a1c1-02b05ef7e49f",
+              "leftValue": "={{ $json.hasMx }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "98efb491-0577-424d-bf4f-f550b20e64b3",
+      "name": "Keep companies with email or MX",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "domain",
+        "options": {}
+      },
+      "id": "527611e5-9eea-4224-81cb-f3a1dbdf992a",
+      "name": "Dedupe domains in this run",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        700,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.domain }}",
+        "options": {
+          "scope": "node"
+        }
+      },
+      "id": "163cafd1-4efb-47b0-97dd-68db50368686",
+      "name": "Skip domains saved in earlier runs",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        940,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns array fields into comma-separated text so each company is one flat Sheets row.\nconst join = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');\nreturn $input.all().map(({ json }) => ({\n  json: {\n    domain: json.domain ?? '',\n    leadScore: json.leadScore ?? '',\n    leadTier: 'priority',\n    scoreReasons: json.scoreReasons ?? '',\n    companyName: json.companyName ?? '',\n    bestEmail: json.bestEmail ?? '',\n    bestEmailRole: json.bestEmailRole ?? '',\n    emails: join(json.emails),\n    phones: join(json.phones),\n    linkedinUrl: json.linkedinUrl ?? '',\n    hasMx: json.hasMx ?? '',\n    emailProvider: json.emailProvider ?? '',\n    hasSpf: json.hasSpf ?? '',\n    hasDmarc: json.hasDmarc ?? '',\n    dmarcPolicy: json.dmarcPolicy ?? '',\n    emailDeliverabilityScore: json.emailDeliverabilityScore ?? '',\n    technologies: join(json.technologies),\n    crmAndMarketing: join(json.crmAndMarketing),\n    atsPlatform: json.atsPlatform ?? '',\n    country: json.country ?? '',\n    enrichedAt: json.enrichedAt ?? '',\n  },\n}));"
+      },
+      "id": "c8cac952-9c79-4e4a-a249-25d072a1ac6f",
+      "name": "Flatten priority leads for Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<YOUR_GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "<YOUR_TAB_NAME>",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "1c9b1d4f-8ea9-4357-a97a-b23e1ae7bf0c",
+      "name": "Append priority leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1880,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8943ff1-1ac7-5232-801f-155da5b49996",
+              "name": "message",
+              "type": "string",
+              "value": "={{ (() => {\n  const e = $json.error || {};\n  const text = [e.message, e.description, $json.message].filter(Boolean).join(' ');\n  const code = String(e.httpCode || e.status || ((text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || '');\n  const hints = {\n    '400': 'Apify rejected the input. Check the values in \"Company domains to enrich\".',\n    '401': 'Apify rejected the token. In the Header Auth credential the Value must be \"Bearer \" followed by your Apify API token.',\n    '402': 'Your Apify account has no usage left. Check Billing in Apify Console.',\n    '403': 'Apify refused the request. Check the token and your Apify account limits.',\n    '404': 'Apify could not find the Actor daftipul_studio/b2b-website-contact-tech-enricher. Check the URL in \"Run B2B enricher Actor\".',\n    '408': 'The Actor run took longer than the sync limit and may still be running on Apify. Send a shorter list per run.',\n    '429': 'Apify rate limit reached. Try again later.'\n  };\n  const hint = hints[code] || (/timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND/i.test(text) ? 'n8n could not reach Apify or the request timed out. Check the network, then run again.' : 'Open the \"Run B2B enricher Actor\" node to see the full error.');\n  return 'Apify call failed' + (code ? ' (HTTP ' + code + ')' : '') + ': ' + hint + (text ? ' Details: ' + text.slice(0, 300) : '');\n})() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c4eb1621-0da7-5c45-8d14-7391dbcb712a",
+      "name": "Explain Apify error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.message }}"
+      },
+      "id": "3b62b8c7-6abb-5e14-8958-86e09f9e8d7d",
+      "name": "Stop: Apify call failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        360,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Scores each enriched company (0-100) from the Actor's own output fields and explains the score.\n// Weights are easy to change; a company is a priority lead only if it also has bestEmail and hasMx === true.\nconst W = { bestEmail: 35, directRole: 10, phone: 10, linkedin: 10, mx: 15, spf: 5, dmarc: 5, salesTech: 10 };\nconst DIRECT_ROLES = ['sales', 'founder_exec', 'general'];\nconst list = (v) => Array.isArray(v) ? v : [];\nreturn $input.all().map(({ json }) => {\n  let score = 0;\n  const reasons = [];\n  if (json.bestEmail) { score += W.bestEmail; reasons.push('best email'); }\n  if (json.bestEmail && DIRECT_ROLES.includes(json.bestEmailRole)) { score += W.directRole; reasons.push('sales/exec/general email'); }\n  if (list(json.phones).length > 0) { score += W.phone; reasons.push('phone'); }\n  if (json.linkedinUrl) { score += W.linkedin; reasons.push('LinkedIn'); }\n  if (json.hasMx === true) { score += W.mx; reasons.push('MX'); }\n  if (json.hasSpf === true) { score += W.spf; reasons.push('SPF'); }\n  if (json.hasDmarc === true) { score += W.dmarc; reasons.push('DMARC'); }\n  const salesTech = [...list(json.crmAndMarketing), ...list(json.adPixels), ...(json.atsPlatform ? [json.atsPlatform] : [])];\n  if (salesTech.length > 0) { score += W.salesTech; reasons.push('CRM/ads/ATS tech: ' + salesTech.join(', ')); }\n  return { json: { ...json, leadScore: Math.min(score, 100), scoreReasons: reasons.join('; ') } };\n});"
+      },
+      "id": "24a4adfb-af4b-5166-a3f0-1db6ada9be25",
+      "name": "Score leads for routing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9082773f-94ca-5a1e-a08b-17689e7bf515",
+                    "leftValue": "={{ $json.bestEmail }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "322083d8-a9a9-58db-9f41-9481b60d9d49",
+                    "leftValue": "={{ $json.hasMx }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "390ab6c2-31cb-5d88-ba01-e6aa2164422b",
+                    "leftValue": "={{ $json.leadScore }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "rightValue": 60
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Priority leads"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Review queue"
+        }
+      },
+      "id": "863b606d-5cbc-5147-aafd-56cba6581021",
+      "name": "Route by lead priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Review-queue rows also carry why the company was not routed as a priority lead.\nconst why = (j) => [!j.bestEmail ? 'no best email' : '', j.hasMx !== true ? 'no MX record' : '',\n  (j.leadScore ?? 0) < 60 ? 'score below 60' : ''].filter(Boolean).join('; ');\n// Turns array fields into comma-separated text so each company is one flat Sheets row.\nconst join = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');\nreturn $input.all().map(({ json }) => ({\n  json: {\n    domain: json.domain ?? '',\n    leadScore: json.leadScore ?? '',\n    leadTier: 'review',\n    scoreReasons: json.scoreReasons ?? '',\n    reviewReason: why(json),\n    companyName: json.companyName ?? '',\n    bestEmail: json.bestEmail ?? '',\n    bestEmailRole: json.bestEmailRole ?? '',\n    emails: join(json.emails),\n    phones: join(json.phones),\n    linkedinUrl: json.linkedinUrl ?? '',\n    hasMx: json.hasMx ?? '',\n    emailProvider: json.emailProvider ?? '',\n    hasSpf: json.hasSpf ?? '',\n    hasDmarc: json.hasDmarc ?? '',\n    dmarcPolicy: json.dmarcPolicy ?? '',\n    emailDeliverabilityScore: json.emailDeliverabilityScore ?? '',\n    technologies: join(json.technologies),\n    crmAndMarketing: join(json.crmAndMarketing),\n    atsPlatform: json.atsPlatform ?? '',\n    country: json.country ?? '',\n    enrichedAt: json.enrichedAt ?? '',\n  },\n}));"
+      },
+      "id": "b9241c2c-c051-56b0-8166-ee22945783ee",
+      "name": "Flatten review queue for Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<YOUR_GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "<YOUR_REVIEW_TAB_NAME>",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "656765ce-b295-5bec-9494-f2ecbb312c01",
+      "name": "Append review queue to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1880,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One digest row per run, built from the scored companies before routing.\nconst rows = $input.all().map((i) => i.json);\nconst priority = rows.filter((r) => r.bestEmail && r.hasMx === true && (r.leadScore ?? 0) >= 60);\nreturn [{ json: {\n  runAt: new Date().toISOString(),\n  companiesScored: rows.length,\n  priorityLeads: priority.length,\n  reviewQueue: rows.length - priority.length,\n  withBestEmail: rows.filter((r) => r.bestEmail).length,\n  withAtsPlatform: rows.filter((r) => r.atsPlatform).length,\n} }];"
+      },
+      "id": "ec744344-b4ff-5afa-8158-3d2fc8bfa6ca",
+      "name": "Build run digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<YOUR_GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "<YOUR_DIGEST_TAB_NAME>",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "9c39498e-3f9b-5624-a56b-a00f881f8ba4",
+      "name": "Append run digest to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1640,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Run digest\nWrites one row per run to the `Digest` tab: companies scored, routed to Priority or sent to Review.",
+        "width": 560,
+        "height": 260,
+        "color": 7
+      },
+      "id": "1bc6c1e5-7469-521d-a4cc-b9d7db59c492",
+      "name": "Section digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. If the Apify call fails\nTurns the HTTP error (bad token, no credit, timeout) into a readable reason and stops the execution, so n8n marks it failed.",
+        "width": 560,
+        "height": 300,
+        "color": 7
+      },
+      "id": "0628784f-6121-554b-992a-0814bd1e6758",
+      "name": "Section errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly schedule": {
+      "main": [
+        [
+          {
+            "node": "Company domains to enrich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company domains to enrich": {
+      "main": [
+        [
+          {
+            "node": "Run B2B enricher Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run B2B enricher Actor": {
+      "main": [
+        [
+          {
+            "node": "Keep companies with email or MX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Apify error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep companies with email or MX": {
+      "main": [
+        [
+          {
+            "node": "Dedupe domains in this run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe domains in this run": {
+      "main": [
+        [
+          {
+            "node": "Skip domains saved in earlier runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip domains saved in earlier runs": {
+      "main": [
+        [
+          {
+            "node": "Score leads for routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Company domains to enrich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Apify error": {
+      "main": [
+        [
+          {
+            "node": "Stop: Apify call failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score leads for routing": {
+      "main": [
+        [
+          {
+            "node": "Route by lead priority",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build run digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by lead priority": {
+      "main": [
+        [
+          {
+            "node": "Flatten priority leads for Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Flatten review queue for Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten priority leads for Sheets": {
+      "main": [
+        [
+          {
+            "node": "Append priority leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten review queue for Sheets": {
+      "main": [
+        [
+          {
+            "node": "Append review queue to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build run digest": {
+      "main": [
+        [
+          {
+            "node": "Append run digest to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

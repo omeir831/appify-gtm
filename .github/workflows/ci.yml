@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JSON files
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r -d '' file; do
+            found=1
+            python3 -m json.tool "$file" >/dev/null
+            echo "ok $file"
+          done < <(find . -name '*.json' -not -path './.git/*' -print0)
+          if [[ "$found" -eq 0 ]]; then
+            echo "no JSON files found" >&2
+            exit 1
+          fi
+
+      - name: Compile Python example
+        run: python3 -m py_compile examples/python_quickstart.py
+
+      - name: Syntax-check curl example
+        run: bash -n examples/curl-quickstart.sh
+
+      - name: Syntax-check Node example
+        run: node --check examples/node_quickstart.mjs
+
+      - name: Scan for hardcoded tokens and obvious secrets
+        run: |
+          set -euo pipefail
+          # Split the Apify token prefix so this workflow file does not match itself.
+          prefix="apify""_api_"
+          if grep -RIn --exclude-dir=.git --exclude-dir=node_modules "$prefix" .; then
+            echo "found hardcoded Apify token prefix" >&2
+            exit 1
+          fi
+          if grep -RInE --exclude-dir=.git --exclude-dir=node_modules \
+            'BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}' .; then
+            echo "found obvious secret material" >&2
+            exit 1
+          fi
+          echo "secret scan clean"

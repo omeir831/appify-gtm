@@ -1,0 +1,506 @@
+{
+  "name": "Multi-ATS hiring monitor to Slack or Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Hiring monitor: Greenhouse, Lever and Ashby boards to Sheets and Slack\n\n### How it works\nRuns weekly or manually. Sends the job boards you watch to the Apify Actor \"Greenhouse, Lever & Ashby ATS Jobs Scraper\", keeps only roles whose postedAt date is within the last N days, removes roles already reported in earlier runs (by job key), appends the new roles to Google Sheets, and posts one Slack message per company with the number of new roles.\n\n### Setup\n1. Create an n8n credential of type Header Auth: Name `Authorization`, Value `Bearer <YOUR_APIFY_TOKEN>`. Select it in \"Run jobs Actor\". Never paste the token into a node field or the URL.\n2. In \"Boards and filters\", set the boards (`provider:slug`, board URLs or company domains), the hiring category (for example `sales_gtm`, or empty for all roles) and `postedWithinDays`.\n3. Connect Google Sheets and set the spreadsheet ID and tab in \"Append new jobs to Google Sheets\". Header row: companyName, atsProvider, title, department, location, workplaceType, seniority, hiringIntentCategory, postedAt, updatedAt, jobUrl, jobKey.\n4. Connect Slack and set the channel in \"Post company summary to Slack\".\n5. Run manually once. The first run reports every matching role; later runs report only roles not seen before.\n\n### Requirements and cost\nNeeds an Apify account and API token. The Actor is paid per job returned ($0.0025 per job). `maxTotalChargeUsd=0.25` in the request URL caps each run at $0.25. Disclosure: daftipul_studio built this template and the Actor. Tested against live Apify output (10 Lever jobs, n8n 2.50.18 import-validated); Slack and Sheets sinks offline-checked.\n\n### Customization\nThe Actor's `postedWithinDays` keeps a role if it was posted or updated in the window, so \"Keep roles posted recently\" checks `postedAt` itself. The \"already reported\" history belongs to this workflow instance; duplicating or re-importing it starts the history again.",
+        "width": 520,
+        "height": 760,
+        "color": 1
+      },
+      "id": "187ed2bd-6627-4687-bf5a-20876d80b487",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Boards and filters\nStart manually or weekly, then set the boards, hiring category and recency window in \"Boards and filters\".",
+        "width": 500,
+        "height": 420,
+        "color": 7
+      },
+      "id": "41b15eac-4e8b-4d3b-a1f9-2cb7acb6ed89",
+      "name": "Section input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Fetch jobs on Apify\nOne call to the Actor per run, capped at $0.25; a failed call goes to the error branch below.",
+        "width": 300,
+        "height": 300,
+        "color": 7
+      },
+      "id": "63e3ef5f-c73f-4856-8328-dfbdcfc4615d",
+      "name": "Section jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Recent only, dedupe, key\nKeeps roles whose postedAt is inside the window, builds a stable job key, and skips roles already reported in earlier runs of this workflow.",
+        "width": 900,
+        "height": 420,
+        "color": 7
+      },
+      "id": "3be49130-90bf-4e5f-8d92-3a6cae81bb99",
+      "name": "Section clean",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Sheets and Slack\nAppends each new role to Google Sheets and posts one Slack summary per company.",
+        "width": 560,
+        "height": 420,
+        "color": 7
+      },
+      "id": "a3a661fe-adac-4112-ab6e-7d058fd7a0f2",
+      "name": "Section out",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "827a94dd-2d17-42b4-b868-1c5acbc2db32",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "id": "6380dbf2-fba2-4877-bbb8-fa3bd5f780f8",
+      "name": "Weekly schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -420,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33132629-1153-418e-8ead-0f7ec820baf4",
+              "name": "targets",
+              "type": "array",
+              "value": [
+                "greenhouse:stripe",
+                "ashby:linear",
+                "lever:palantir"
+              ]
+            },
+            {
+              "id": "057a9108-b5a3-43c1-8664-45916157c4cd",
+              "name": "hiringIntentCategories",
+              "type": "array",
+              "value": [
+                "sales_gtm"
+              ]
+            },
+            {
+              "id": "8f7a67db-7b68-4df0-a383-bd239d8b5717",
+              "name": "postedWithinDays",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "50eba22d-c74c-4e25-b5f5-3fc2ba212a13",
+              "name": "maxJobsPerCompany",
+              "type": "number",
+              "value": 25
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "380555aa-b46b-4a55-9ac2-4b05fb83319f",
+      "name": "Boards and filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/daftipul_studio~multi-ats-career-jobs-hiring-intent/run-sync-get-dataset-items?maxTotalChargeUsd=0.25&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  targets: $json.targets,\n  hiringIntentCategories: $json.hiringIntentCategories,\n  remoteOnly: false,\n  postedWithinDays: $json.postedWithinDays,\n  maxJobsPerCompany: $json.maxJobsPerCompany,\n  includeFullDescription: false\n}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "6a339fc5-8aa1-4752-b022-b05bb0593031",
+      "name": "Run jobs Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        120,
+        240
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47e3ab71-843e-4951-a2b8-c02ccb64621c",
+              "leftValue": "={{ $json.postedAt ? $json.postedAt.toDateTime() : '' }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              },
+              "rightValue": "={{ $now.minus({ days: $('Boards and filters').first().json.postedWithinDays }) }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "248ae01b-17eb-4690-b653-a53733741317",
+      "name": "Keep roles posted recently",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// jobKey = provider + board + job id, so the same role is recognised across weekly runs.\nreturn $input.all().map(({ json }) => ({\n  json: { ...json, jobKey: [json.atsProvider ?? '', json.boardSlug ?? '', json.jobId ?? json.jobUrl ?? ''].join(':') },\n}));"
+      },
+      "id": "f5d3ae78-b006-497a-9d98-227f950bfbfb",
+      "name": "Build stable job key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.jobKey }}",
+        "options": {
+          "scope": "node"
+        }
+      },
+      "id": "da73e33d-f2e8-4602-8180-37efa7c361c1",
+      "name": "Skip jobs reported in earlier runs",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        940,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const keep = ['companyName','atsProvider','title','department','location','workplaceType','seniority','hiringIntentCategory','postedAt','updatedAt','jobUrl','jobKey'];\nreturn $input.all().map(({ json }) => ({ json: Object.fromEntries(keep.map((k) => [k, json[k] ?? ''])) }));"
+      },
+      "id": "4c2e6e12-a3d8-47aa-86b5-45662d7822a7",
+      "name": "Prepare flat job rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<YOUR_GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "<YOUR_TAB_NAME>",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c4fe3704-42c3-4879-9ba1-4b08d5f7bb9e",
+      "name": "Append new jobs to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1420,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const byCompany = new Map();\nfor (const { json } of $input.all()) {\n  const c = json.companyName || 'Unknown company';\n  if (!byCompany.has(c)) byCompany.set(c, []);\n  byCompany.get(c).push(json);\n}\nreturn [...byCompany.entries()].map(([companyName, jobs]) => ({\n  json: {\n    companyName,\n    newJobs: jobs.length,\n    titles: jobs.slice(0, 5).map((j) => j.title).join('; '),\n    message: companyName + ': ' + jobs.length + ' new role(s) - ' + jobs.slice(0, 5).map((j) => j.title).join('; '),\n  },\n}));"
+      },
+      "id": "6038a3b5-e21f-4135-bed9-4ca9eb09602a",
+      "name": "Summarize new jobs per company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "<YOUR_SLACK_CHANNEL_ID>",
+          "mode": "id"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {}
+      },
+      "id": "28c2aa32-6b54-4ab7-8dcd-b9de4ea13485",
+      "name": "Post company summary to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1420,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f9ba9bdf-180e-53f0-823f-846d33d9748f",
+              "name": "message",
+              "type": "string",
+              "value": "={{ (() => {\n  const e = $json.error || {};\n  const text = [e.message, e.description, $json.message].filter(Boolean).join(' ');\n  const code = String(e.httpCode || e.status || ((text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || '');\n  const hints = {\n    '400': 'Apify rejected the input. Check the values in \"Boards and filters\".',\n    '401': 'Apify rejected the token. In the Header Auth credential the Value must be \"Bearer \" followed by your Apify API token.',\n    '402': 'Your Apify account has no usage left. Check Billing in Apify Console.',\n    '403': 'Apify refused the request. Check the token and your Apify account limits.',\n    '404': 'Apify could not find the Actor daftipul_studio/multi-ats-career-jobs-hiring-intent. Check the URL in \"Run jobs Actor\".',\n    '408': 'The Actor run took longer than the sync limit and may still be running on Apify. Send a shorter list per run.',\n    '429': 'Apify rate limit reached. Try again later.'\n  };\n  const hint = hints[code] || (/timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND/i.test(text) ? 'n8n could not reach Apify or the request timed out. Check the network, then run again.' : 'Open the \"Run jobs Actor\" node to see the full error.');\n  return 'Apify call failed' + (code ? ' (HTTP ' + code + ')' : '') + ': ' + hint + (text ? ' Details: ' + text.slice(0, 300) : '');\n})() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "34520417-e854-5e09-9451-5c44f167bf18",
+      "name": "Explain Apify error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.message }}"
+      },
+      "id": "095f2cef-c649-5ed2-a444-a6ec7407a7fc",
+      "name": "Stop: Apify call failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        360,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. If the Apify call fails\nTurns the HTTP error (bad token, no credit, timeout) into a readable reason and stops the execution, so n8n marks it failed.",
+        "width": 560,
+        "height": 300,
+        "color": 7
+      },
+      "id": "bf3d497b-3366-51dc-9c53-2ea95b816821",
+      "name": "Section errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly schedule": {
+      "main": [
+        [
+          {
+            "node": "Boards and filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Boards and filters": {
+      "main": [
+        [
+          {
+            "node": "Run jobs Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run jobs Actor": {
+      "main": [
+        [
+          {
+            "node": "Keep roles posted recently",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Apify error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep roles posted recently": {
+      "main": [
+        [
+          {
+            "node": "Build stable job key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build stable job key": {
+      "main": [
+        [
+          {
+            "node": "Skip jobs reported in earlier runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip jobs reported in earlier runs": {
+      "main": [
+        [
+          {
+            "node": "Prepare flat job rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Summarize new jobs per company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare flat job rows": {
+      "main": [
+        [
+          {
+            "node": "Append new jobs to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize new jobs per company": {
+      "main": [
+        [
+          {
+            "node": "Post company summary to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Boards and filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Apify error": {
+      "main": [
+        [
+          {
+            "node": "Stop: Apify call failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

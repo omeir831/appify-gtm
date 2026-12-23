@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a change to the examples, workflows, or documentation.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep requests scoped to this repository: examples, n8n workflows, MCP config, and docs.
+        Do not include tokens or private customer data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or hard to do with the current examples or workflows?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - curl / Python / Node examples
+        - n8n workflow
+        - MCP config
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

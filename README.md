@@ -61,7 +61,7 @@ Prices below are Free-plan rates verified on 23 Dec 2026. Paid-plan rates are in
 | --- | --- | --- | --- |
 | [Shopify & WooCommerce Store Leads Scraper](https://apify.com/daftipul_studio/shopify-woocommerce-store-leads-live?utm_source=github&utm_medium=actor) | `CFg1u9jUliSkZwbXa` | `$0.0045` / live-verified store (`$4.50 / 1,000`) | Live-check a domain list, or discover stores by keyword and country |
 | [B2B Website Email Finder & Tech Stack Enricher](https://apify.com/daftipul_studio/b2b-website-contact-tech-enricher?utm_source=github&utm_medium=actor) | `q6ZsoaUPJkj6cl5uY` | `$0.004` / domain (`$4.00 / 1,000`) | Public emails, MX/SPF/DMARC, and tech stack for a domain list |
-| [Greenhouse, Lever & Ashby ATS Jobs Scraper](https://apify.com/daftipul_studio/multi-ats-career-jobs-hiring-intent?utm_source=github&utm_medium=actor) | `dWPFE3PFUjgYs5EV4` | `$0.0025` / live job (`$2.50 / 1,000`) | Hiring-intent roles from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee |
+| [Greenhouse, Lever & Ashby ATS Jobs Scraper](https://apify.com/daftipul_studio/multi-ats-career-jobs-hiring-intent?utm_source=github&utm_medium=actor) | `dWPFE3PFUjgYs5EV4` | `$0.002` / live job (`$2.00 / 1,000`; `$0.0014` on Business plan) | Hiring-intent roles from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee |
 | [PDF to Markdown, Text & RAG Chunks Extractor](https://apify.com/daftipul_studio/pdf-to-markdown-rag-extractor?utm_source=github&utm_medium=actor) | `sqamrMQasgm2WmXwm` | `$0.003` / PDF, any page count (`$3.00 / 1,000`) | Digital PDFs to Markdown and overlapping RAG chunks |
 | [Website to Markdown, RAG & AI-Readiness Crawler](https://apify.com/daftipul_studio/fast-website-markdown-rag-crawler?utm_source=github&utm_medium=actor) | `sfU3gQj3tctvtVeeq` | `$0.002` / page (`$2.00 / 1,000`) | HTTP crawl to Markdown, RAG chunks, `llms.txt` and `robots.txt` checks |
 
@@ -79,7 +79,7 @@ Free-plan prices read from the public Apify API on 23 Dec 2026. Competitor price
 | Store leads | [daftipul_studio/shopify-woocommerce-store-leads-live](https://apify.com/daftipul_studio/shopify-woocommerce-store-leads-live?utm_source=github&utm_medium=actor) | `$0.0045` / live-verified store | `$0` | Catalog data, detected apps and public contacts included. Dead or filtered rows cost `$0`. |
 | Store leads | [clearpath/shopify-store-leads](https://apify.com/clearpath/shopify-store-leads) | `$0.00499` / lead + `$0.00001` / result | `$0.00005` | Rated 3.3 from 5 reviews. |
 | Store leads | [pnda/shopify-woocommerce-stores](https://apify.com/pnda/shopify-woocommerce-stores) | `$0.005` / store | `$0.005` | Rated 3.0 from 9 reviews. |
-| ATS jobs | [daftipul_studio/multi-ats-career-jobs-hiring-intent](https://apify.com/daftipul_studio/multi-ats-career-jobs-hiring-intent?utm_source=github&utm_medium=actor) | `$0.0025` / live job | `$0` | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee; hiring-intent category on every job. |
+| ATS jobs | [daftipul_studio/multi-ats-career-jobs-hiring-intent](https://apify.com/daftipul_studio/multi-ats-career-jobs-hiring-intent?utm_source=github&utm_medium=actor) | `$0.002` / live job (Free plan; `$0.0014` Business) | `$0` | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee; hiring-intent category on every job. |
 | ATS jobs | [yugenox/ats-jobs-search](https://apify.com/yugenox/ats-jobs-search) | `$0.002` / job | `$0` | Cheaper per job. |
 
 ## Sample output

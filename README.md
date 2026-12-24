@@ -80,7 +80,7 @@ Free-plan prices read from the public Apify API on 23 Dec 2026. Competitor price
 | Store leads | [clearpath/shopify-store-leads](https://apify.com/clearpath/shopify-store-leads) | `$0.00499` / lead + `$0.00001` / result | `$0.00005` | Rated 3.3 from 5 reviews. |
 | Store leads | [pnda/shopify-woocommerce-stores](https://apify.com/pnda/shopify-woocommerce-stores) | `$0.005` / store | `$0.005` | Rated 3.0 from 9 reviews. |
 | ATS jobs | [daftipul_studio/multi-ats-career-jobs-hiring-intent](https://apify.com/daftipul_studio/multi-ats-career-jobs-hiring-intent?utm_source=github&utm_medium=actor) | `$0.002` / live job (Free plan; `$0.0014` Business) | `$0` | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee; hiring-intent category on every job. |
-| ATS jobs | [yugenox/ats-jobs-search](https://apify.com/yugenox/ats-jobs-search) | `$0.002` / job | `$0` | Cheaper per job. |
+| ATS jobs | [yugenox/ats-jobs-search](https://apify.com/yugenox/ats-jobs-search) | `$0.002` / job | `$0` | Same `$0.002` / job on Free plan; DafTipul is `$0.0014` on Business. |
 
 ## Sample output
 

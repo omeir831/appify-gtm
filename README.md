@@ -2,6 +2,8 @@
 
 [![DafTipul GTM & RAG Actors on Glama](https://glama.ai/mcp/connectors/io.github.omeir831/daftipul-gtm-rag/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.omeir831/daftipul-gtm-rag)
 [![PDF to Markdown & RAG Chunks on Glama](https://glama.ai/mcp/connectors/io.github.omeir831/pdf-to-markdown-rag/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.omeir831/pdf-to-markdown-rag)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-omeir831-appify-gtm-3761f550/badge.svg)](https://www.tensorblock.co/mcp/servers/github-omeir831-appify-gtm-3761f550)
+
 
 Runnable curl, Python, Node.js, n8n, and MCP examples for five pay-per-event Apify Actors that collect store leads, B2B contacts, ATS jobs, and RAG-ready Markdown.
 

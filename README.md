@@ -7,7 +7,7 @@ Runnable curl, Python, Node.js, n8n, and MCP examples for five pay-per-event Api
 
 Maintained by the developer of these Actors (`daftipul_studio`). Running an Actor requires an Apify account. Billing is pay-per-event: there is no start fee, and dead, unreachable, or filtered rows are not charged.
 
-Showcase: [daftipul-actors.pages.dev](https://daftipul-actors.pages.dev/) Â· [workflows](https://daftipul-actors.pages.dev/#workflows) Â· [free 25-store sample CSV](https://daftipul-actors.pages.dev/samples/pickleball-us-klaviyo-25-stores.csv)
+Showcase: [daftipul-actors.pages.dev](https://daftipul-actors.pages.dev/) · [workflows](https://daftipul-actors.pages.dev/#workflows) · [free 25-store sample CSV](https://daftipul-actors.pages.dev/samples/pickleball-us-klaviyo-25-stores.csv)
 
 ## Architecture
 
@@ -84,7 +84,7 @@ Free-plan prices read from the public Apify API on 23 Dec 2026. Competitor price
 
 ## Sample output
 
-Captured on 23 Dec 2026 from runs of the current Actor code on public inputs. Long text is shortened with `â€¦`, and some fields are left out for readability. Nothing was edited.
+Captured on 23 Dec 2026 from runs of the current Actor code on public inputs. Long text is shortened with `…`, and some fields are left out for readability. Nothing was edited.
 
 ### Mixed digital and scanned PDF (`pdf-to-markdown-rag-extractor` v0.0.4)
 
@@ -104,9 +104,9 @@ Input: the public `bitcoin.org/bitcoin.pdf` with page 5 replaced by a 150-dpi im
     { "pageNumber": 5, "charCount": 0, "wordCount": 0 }
   ],
   "pages": [
-    { "pageNumber": 4, "wordCount": 487, "charCount": 2770, "markdown": "New transaction broadcasts do notâ€¦" },
+    { "pageNumber": 4, "wordCount": 487, "charCount": 2770, "markdown": "New transaction broadcasts do not…" },
     { "pageNumber": 5, "wordCount": 0, "charCount": 0, "isLowText": true, "markdown": "" },
-    { "pageNumber": 6, "wordCount": 444, "charCount": 2624, "markdown": "## 10. Privacy\n\nThe traditionalâ€¦" }
+    { "pageNumber": 6, "wordCount": 444, "charCount": 2624, "markdown": "## 10. Privacy\n\nThe traditional…" }
   ],
   "chunks": [
     {
@@ -116,7 +116,7 @@ Input: the public `bitcoin.org/bitcoin.pdf` with page 5 replaced by a 150-dpi im
       "estimatedTokens": 328,
       "heading": "10. Privacy",
       "lowTextPageNumbers": [5],
-      "text": "â€¦storage should not be a problem even if the block headers must be kept in memory.\n\n## 10. Privacy\n\nThe traditionalâ€¦"
+      "text": "…storage should not be a problem even if the block headers must be kept in memory.\n\n## 10. Privacy\n\nThe traditional…"
     }
   ],
   "chunkCount": 20
@@ -193,7 +193,7 @@ The document is not scanned overall (`isLikelyScanned: false`), but page 5 is li
   },
   "hasJsonLd": false,
   "aiReadinessScore": 80,
-  "markdown": "[code fence]\n# Prepare Actor input and run it synchronously\necho '{ \"searchStringsArray\": [\"Apify\"] }' |\nâ€¦",
+  "markdown": "[code fence]\n# Prepare Actor input and run it synchronously\necho '{ \"searchStringsArray\": [\"Apify\"] }' |\n…",
   "chunks": [
     {
       "chunkIndex": 0,
@@ -336,7 +336,7 @@ Config file: [examples/mcp-config.json](examples/mcp-config.json). Client setup:
 
 | Run | Result |
 | --- | --- |
-| Store enrichment, build `0.0.8`: `allbirds.com`, `brooklinen.com`, `gymshark.com` | All active, HTTP 200. Catalog counts 250, 275, and 1,000 products. 6â€“9 detected apps each. |
+| Store enrichment, build `0.0.8`: `allbirds.com`, `brooklinen.com`, `gymshark.com` | All active, HTTP 200. Catalog counts 250, 275, and 1,000 products. 6–9 detected apps each. |
 | Klaviyo stores: `glossier.com`, `vervecoffee.com`, `fellowproducts.com` | HTTP 200. 117, 179, and 250 products. Klaviyo detected. Public email on each. |
 | Keyword discovery: `specialty coffee`, US, Shopify | Checked 28 candidates, filtered out 25, returned 3 active US stores: `sunblisscafe.com` (19 products), `madebyfressko.com` (323), `blackriflecoffee.com` (317). |
 | Lever jobs: `lever:palantir`, `lever:zoox`, `maxJobsPerCompany: 5` | 10 jobs (5 per company). Live ATS test run cost `$0.001` in `24s`. |

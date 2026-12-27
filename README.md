@@ -2,6 +2,10 @@
 
 [![DafTipul GTM & RAG Actors on Glama](https://glama.ai/mcp/connectors/io.github.omeir831/daftipul-gtm-rag/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.omeir831/daftipul-gtm-rag)
 [![PDF to Markdown & RAG Chunks on Glama](https://glama.ai/mcp/connectors/io.github.omeir831/pdf-to-markdown-rag/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.omeir831/pdf-to-markdown-rag)
+[![Live-Verified in Awesome MCP Servers](https://img.shields.io/badge/Live_Verified-Awesome_MCP_Servers-16a34a?style=flat-square&logo=github)](https://buttercannfly.github.io/awesome/mcp-servers/)
+[![Live-Verified in Awesome AI DevTools](https://img.shields.io/badge/Live_Verified-Awesome_AI_DevTools-16a34a?style=flat-square&logo=github)](https://buttercannfly.github.io/awesome/ai-devtools/)
+
+
 
 Runnable curl, Python, Node.js, n8n, and MCP examples for five pay-per-event Apify Actors that collect store leads, B2B contacts, ATS jobs, and RAG-ready Markdown.
 
